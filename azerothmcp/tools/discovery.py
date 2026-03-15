@@ -109,7 +109,9 @@ def _get_tool_catalog():
             "tools": [
                 "get_spell_from_dbc", "search_spells_dbc", "get_spell_dbc_proc_info",
                 "get_spell_name_dbc", "batch_lookup_spell_names_dbc",
-                "compare_spell_dbc_vs_proc", "get_dbc_stats"
+                "compare_spell_dbc_vs_proc", "get_dbc_stats",
+                "search_spells_by_proc_flags", "search_spells_by_attribute",
+                "search_spells_by_family_mask", "search_spells_by_aura_type"
             ]
         }
 
