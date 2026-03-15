@@ -3,7 +3,7 @@
 
 SMART_ACTIONS = {
     0: {"name": "SMART_ACTION_NONE", "desc": "No action", "params": "NONE"},
-    1: {"name": "SMART_ACTION_TALK", "desc": "Say/yell/emote from creature_text", "params": "GroupID, Duration (for TEXT_OVER), UseTalkTarget (0/1), Delay"},
+    1: {"name": "SMART_ACTION_TALK", "desc": "Say/yell/emote from creature_text", "params": "GroupID, Duration (for TEXT_OVER), UseTalkTarget (0/1), Delay (ms)"},
     2: {"name": "SMART_ACTION_SET_FACTION", "desc": "Change faction", "params": "FactionID (0=restore default)"},
     3: {"name": "SMART_ACTION_MORPH_TO_ENTRY_OR_MODEL", "desc": "Change model", "params": "CreatureEntry OR ModelID (0 for both = demorph)"},
     4: {"name": "SMART_ACTION_SOUND", "desc": "Play sound", "params": "SoundID, OnlySelf, Distance"},
@@ -102,4 +102,6 @@ SMART_ACTIONS = {
     234: {"name": "SMART_ACTION_MOVEMENT_STOP", "desc": "Movement stop (AC)", "params": "NONE"},
     235: {"name": "SMART_ACTION_MOVEMENT_PAUSE", "desc": "Movement pause (AC)", "params": "Timer"},
     236: {"name": "SMART_ACTION_MOVEMENT_RESUME", "desc": "Movement resume (AC)", "params": "TimerOverride"},
+    239: {"name": "SMART_ACTION_SET_ANIM_TIER", "desc": "Allows to set animation tier for a creature.", "params": "AnimTier (0=Ground, 1=Swim, 2=Hover, 3=Fly, 4=Submerged)"},
+    240: {"name": "SMART_ACTION_SET_GOSSIP_MENU", "desc": "Modifies the gossip menu ID of the target.", "params": "GossipMenuId"},
 }

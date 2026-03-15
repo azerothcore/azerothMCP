@@ -65,7 +65,7 @@ SAI_TARGETS = {
     25: "CLOSEST_ENEMY", 26: "CLOSEST_FRIENDLY", 27: "LOOT_RECIPIENTS",
     28: "FARTHEST", 29: "VEHICLE_PASSENGER", 201: "PLAYER_WITH_AURA",
     202: "RANDOM_POINT", 203: "ROLE_SELECTION", 204: "SUMMONED_CREATURES",
-    205: "INSTANCE_STORAGE",
+    205: "INSTANCE_STORAGE", 206: "FORMATION",
 }
 
 # Event comment templates (from Keira3's sai-comments.ts)
@@ -172,7 +172,7 @@ SAI_ACTION_COMMENTS = {
     17: "Set Emote State _actionParamOne_",
     18: "Set Flag_getUnitFlags_",
     19: "Remove Flag_getUnitFlags_",
-    20: "_startOrStopActionParamOne_ Attacking",
+    20: "_continueOrStopActionParamOne_ Attacking",
     21: "_enableDisableActionParamOne_ Combat Movement",
     22: "Set Event Phase _actionParamOne_",
     23: "_incrementOrDecrementActionParamOne_ Phase",
@@ -291,7 +291,7 @@ SAI_ACTION_COMMENTS = {
     208: "Add immunity Type: _actionParamOne_, Id: _actionParamTwo_, Value: _actionParamThree_",
     209: "Remove immunity Type: _actionParamOne_, Id: _actionParamTwo_, Value: _actionParamThree_",
     210: "Fall",
-    211: "Flag reset _actionParamOne_",
+    211: "_enableDisableActionParamOne_ Phase Reset",
     212: "Stop motion (StopMoving: _actionParamOne_, MovementExpired: _actionParamTwo_)",
     213: "No environment update",
     214: "Zone under attack",
@@ -319,6 +319,8 @@ SAI_ACTION_COMMENTS = {
     236: "Resume Movement",
     237: "Run World State Script: Event: _actionParamOne_, Param: _actionParamTwo_",
     238: "Disable reward: Disable Reputation _onOffActionParamOne_, Disable Loot _onOffActionParamTwo_",
+    239: "Set Anim Tier _actionParamOne_",
+    240: "Set Gossip Menu _actionParamOne_",
 }
 
 # Flags
@@ -513,6 +515,7 @@ class SaiCommentGenerator:
             27: "Loot Recipients", 28: "Farthest Target", 29: "Vehicle Seat",
             201: "Player With Aura", 202: "Random Point", 203: "Class Roles",
             204: "Summoned Creatures", 205: "Instance Storage",
+            206: "Formation Members",
         }
 
         if target_type in target_strings:
@@ -729,6 +732,13 @@ class SaiCommentGenerator:
             action_line = action_line.replace(
                 "_reactStateParamOne_",
                 states.get(script.get("action_param1", 0), "[Unknown Reactstate]")
+            )
+
+        # Continue/Stop (for AUTO_ATTACK)
+        if "_continueOrStopActionParamOne_" in action_line:
+            action_line = action_line.replace(
+                "_continueOrStopActionParamOne_",
+                "Stop" if script.get("action_param1", 0) == 0 else "Continue"
             )
 
         # Start/Stop

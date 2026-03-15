@@ -38,6 +38,7 @@ SMART_TARGETS = {
     203: {"name": "SMART_TARGET_ROLE_SELECTION", "desc": "By role (AC)", "params": "RangeMax, TargetMask (1=Tank, 2=Healer, 4=Damage), ResizeList"},
     204: {"name": "SMART_TARGET_SUMMONED_CREATURES", "desc": "Summoned creatures (AC)", "params": "Entry"},
     205: {"name": "SMART_TARGET_INSTANCE_STORAGE", "desc": "Instance storage (AC)", "params": "DataIndex, Type (1=creature, 2=gameobject)"},
+    206: {"name": "SMART_TARGET_FORMATION", "desc": "Targets members of the creature's formation group (creature_formations table). Dead members are excluded.", "params": "Type (0=members only, 1=leader only, 2=all), CreatureEntry (0=any), ExcludeSelf (0/1)"},
 }
 
 
@@ -647,4 +648,4 @@ def register_smartai_tools(mcp):
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"Invalid JSON: {e}"})
         except Exception as e:
-            return json.dumps({"error": str(e)}
+            return json.dumps({"error": str(e)})
