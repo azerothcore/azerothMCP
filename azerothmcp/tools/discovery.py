@@ -70,8 +70,7 @@ def _get_tool_catalog():
             "description": "Spell proc system (spell_proc table, QAston system)",
             "tools": [
                 "get_spell_proc", "search_spell_procs", "explain_proc_flags",
-                "list_proc_flag_types", "diagnose_spell_proc", "get_spell_proc_schema",
-                "compare_proc_tables"
+                "list_proc_flag_types", "diagnose_spell_proc", "get_spell_proc_schema"
             ]
         },
         "ghostactor": {

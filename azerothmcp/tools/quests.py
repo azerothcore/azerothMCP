@@ -38,18 +38,27 @@ def register_quest_tools(mcp):
             }
 
             # Add optional fields only if non-zero/non-empty
-            if quest.get("RequiredRaces"):
-                compact["RequiredRaces"] = quest["RequiredRaces"]
-            if quest.get("RequiredClasses"):
-                compact["RequiredClasses"] = quest["RequiredClasses"]
-            if quest.get("PrevQuestId"):
-                compact["PrevQuestId"] = quest["PrevQuestId"]
-            if quest.get("NextQuestId"):
-                compact["NextQuestId"] = quest["NextQuestId"]
+            if quest.get("AllowableRaces"):
+                compact["AllowableRaces"] = quest["AllowableRaces"]
             if quest.get("RewardMoney"):
                 compact["RewardMoney"] = quest["RewardMoney"]
             if quest.get("RewardXPDifficulty"):
                 compact["RewardXPDifficulty"] = quest["RewardXPDifficulty"]
+
+            # Fetch quest_template_addon for PrevQuestID, NextQuestID, AllowableClasses
+            addon = execute_query(
+                "SELECT PrevQuestID, NextQuestID, AllowableClasses FROM quest_template_addon WHERE ID = %s",
+                "world",
+                (entry,)
+            )
+            if addon:
+                addon_data = addon[0]
+                if addon_data.get("AllowableClasses"):
+                    compact["AllowableClasses"] = addon_data["AllowableClasses"]
+                if addon_data.get("PrevQuestID"):
+                    compact["PrevQuestID"] = addon_data["PrevQuestID"]
+                if addon_data.get("NextQuestID"):
+                    compact["NextQuestID"] = addon_data["NextQuestID"]
 
             # Add objectives if present
             objectives = []
@@ -60,6 +69,7 @@ def register_quest_tools(mcp):
                         "id": quest[f"RequiredNpcOrGo{i}"],
                         "count": quest.get(f"RequiredNpcOrGoCount{i}", 0)
                     })
+            for i in range(1, 7):
                 if quest.get(f"RequiredItemId{i}"):
                     objectives.append({
                         "type": "item",

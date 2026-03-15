@@ -47,32 +47,6 @@ PROC_FLAG_MASKS = {
     "TAKEN_HIT_PROC_FLAG_MASK": 0x001AA828,    # Taken any hit
 }
 
-# ProcFlagsExLegacy - Legacy hit type requirements (spell_proc_event table)
-PROC_EX_FLAGS = {
-    0x00000000: {"name": "PROC_EX_NONE", "description": "Triggers on Hit/Crit only (default)"},
-    0x00000001: {"name": "PROC_EX_NORMAL_HIT", "description": "Only from normal hit (non-crit)"},
-    0x00000002: {"name": "PROC_EX_CRITICAL_HIT", "description": "Only from critical hit"},
-    0x00000004: {"name": "PROC_EX_MISS", "description": "On miss"},
-    0x00000008: {"name": "PROC_EX_RESIST", "description": "On resist"},
-    0x00000010: {"name": "PROC_EX_DODGE", "description": "On dodge"},
-    0x00000020: {"name": "PROC_EX_PARRY", "description": "On parry"},
-    0x00000040: {"name": "PROC_EX_BLOCK", "description": "On block"},
-    0x00000080: {"name": "PROC_EX_EVADE", "description": "On evade"},
-    0x00000100: {"name": "PROC_EX_IMMUNE", "description": "On immune"},
-    0x00000200: {"name": "PROC_EX_DEFLECT", "description": "On deflect"},
-    0x00000400: {"name": "PROC_EX_ABSORB", "description": "On absorb"},
-    0x00000800: {"name": "PROC_EX_REFLECT", "description": "On reflect"},
-    0x00001000: {"name": "PROC_EX_INTERRUPT", "description": "On interrupt (melee)"},
-    0x00002000: {"name": "PROC_EX_FULL_BLOCK", "description": "On full block (all damage blocked)"},
-    0x00008000: {"name": "PROC_EX_NOT_ACTIVE_SPELL", "description": "Spell must NOT do damage/heal"},
-    0x00010000: {"name": "PROC_EX_EX_TRIGGER_ALWAYS", "description": "Always trigger regardless of hit result"},
-    0x00020000: {"name": "PROC_EX_EX_ONE_TIME_TRIGGER", "description": "Trigger once only"},
-    0x00040000: {"name": "PROC_EX_ONLY_ACTIVE_SPELL", "description": "Spell MUST do damage/heal"},
-    0x00080000: {"name": "PROC_EX_NO_OVERHEAL", "description": "Proc only if heal did actual work (no overheal)"},
-    0x00100000: {"name": "PROC_EX_NO_AURA_REFRESH", "description": "Proc only if aura was not refreshed"},
-    0x00200000: {"name": "PROC_EX_ONLY_FIRST_TICK", "description": "Proc only on first tick (periodic spells)"},
-}
-
 # ProcFlagsSpellType - What type of spell triggers the proc (bitmask)
 PROC_SPELL_TYPES = {
     0x00000000: {"name": "PROC_SPELL_TYPE_NONE", "description": "No spell type requirement"},
@@ -168,6 +142,7 @@ SPELL_PROC_SCHEMA = {
     "SpellPhaseMask": "Phase: cast/hit/finish (see PROC_SPELL_PHASES)",
     "HitMask": "Hit result requirement (see PROC_HIT_FLAGS)",
     "AttributesMask": "Special attributes (see PROC_ATTRIBUTES)",
+    "DisableEffectsMask": "Bitmask to disable specific spell effects from proccing (bit 0 = effect 0, etc.)",
     "ProcsPerMinute": "PPM-based chance (weapon speed adjusted), 0 = use Chance",
     "Chance": "Fixed percentage chance (0-100), ignored if ProcsPerMinute > 0",
     "Cooldown": "Cooldown in milliseconds between procs",

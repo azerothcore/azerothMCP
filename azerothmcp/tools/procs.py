@@ -56,19 +56,6 @@ def register_proc_tools(mcp):
             )
 
             if not result:
-                # Check spell_proc_event (legacy table) as fallback
-                legacy = execute_query(
-                    "SELECT * FROM spell_proc_event WHERE entry = %s",
-                    "world",
-                    (spell_id,)
-                )
-                if legacy:
-                    return json.dumps({
-                        "message": f"Spell {spell_id} found in legacy spell_proc_event table (not spell_proc)",
-                        "legacy_data": legacy[0],
-                        "hint": "Consider migrating to spell_proc table for better control"
-                    }, indent=2, default=str)
-
                 return json.dumps({
                     "message": f"No proc configuration found for spell {spell_id}",
                     "hint": "Spell may use default DBC proc data or have no proc effect"
@@ -261,21 +248,7 @@ def register_proc_tools(mcp):
                 (spell_id,)
             )
 
-            # Check legacy spell_proc_event
-            legacy = execute_query(
-                "SELECT * FROM spell_proc_event WHERE entry = %s",
-                "world",
-                (spell_id,)
-            )
-
-            if proc and legacy:
-                issues.append({
-                    "severity": "WARNING",
-                    "issue": "Spell exists in BOTH spell_proc AND spell_proc_event tables",
-                    "fix_hint": "spell_proc takes precedence. Remove from spell_proc_event if migrated."
-                })
-
-            if not proc and not legacy:
+            if not proc:
                 issues.append({
                     "severity": "INFO",
                     "issue": "No proc configuration found in database",
@@ -287,8 +260,8 @@ def register_proc_tools(mcp):
                     "issues": issues
                 }, indent=2)
 
-            config = proc[0] if proc else None
-            info["source"] = "spell_proc" if proc else "spell_proc_event (legacy)"
+            config = proc[0]
+            info["source"] = "spell_proc"
 
             if config:
                 # Check for common configuration issues
@@ -377,7 +350,6 @@ def register_proc_tools(mcp):
             "description": "QAston proc system configuration table (ported from TrinityCore)",
             "fields": ref["SPELL_PROC_SCHEMA"],
             "related_tables": {
-                "spell_proc_event": "Legacy proc table (spell_proc takes precedence)",
                 "spell_enchant_proc_data": "Enchantment proc configuration"
             },
             "usage_example": {
@@ -400,67 +372,3 @@ def register_proc_tools(mcp):
             }
         }, indent=2)
 
-    @mcp.tool()
-    def compare_proc_tables(spell_id: int) -> str:
-        """Compare spell_proc and spell_proc_event entries for a spell."""
-        try:
-            ref = _load_proc_types()
-
-            proc = execute_query(
-                "SELECT * FROM spell_proc WHERE SpellId = %s",
-                "world",
-                (spell_id,)
-            )
-
-            legacy = execute_query(
-                "SELECT * FROM spell_proc_event WHERE entry = %s",
-                "world",
-                (spell_id,)
-            )
-
-            result = {"spell_id": spell_id}
-
-            if proc:
-                row = proc[0]
-                result["spell_proc"] = {
-                    "exists": True,
-                    "ProcFlags": hex(row.get("ProcFlags", 0)),
-                    "SpellTypeMask": hex(row.get("SpellTypeMask", 0)),
-                    "SpellPhaseMask": hex(row.get("SpellPhaseMask", 0)),
-                    "HitMask": hex(row.get("HitMask", 0)),
-                    "Chance": row.get("Chance"),
-                    "PPM": row.get("ProcsPerMinute"),
-                    "Cooldown": row.get("Cooldown"),
-                }
-            else:
-                result["spell_proc"] = {"exists": False}
-
-            if legacy:
-                row = legacy[0]
-                result["spell_proc_event"] = {
-                    "exists": True,
-                    "procFlags": hex(row.get("procFlags", 0)),
-                    "procEx": hex(row.get("procEx", 0)),
-                    "procPhase": hex(row.get("procPhase", 0)),
-                    "CustomChance": row.get("CustomChance"),
-                    "ppmRate": row.get("ppmRate"),
-                    "Cooldown": row.get("Cooldown"),
-                }
-            else:
-                result["spell_proc_event"] = {"exists": False}
-
-            if proc and legacy:
-                result["active_table"] = "spell_proc (takes precedence)"
-                result["recommendation"] = "Consider removing spell_proc_event entry"
-            elif proc:
-                result["active_table"] = "spell_proc"
-            elif legacy:
-                result["active_table"] = "spell_proc_event (legacy)"
-                result["recommendation"] = "Consider migrating to spell_proc for better control"
-            else:
-                result["active_table"] = "None (using DBC defaults)"
-
-            return json.dumps(result, indent=2, default=str)
-
-        except Exception as e:
-            return json.dumps({"error": str(e)})
