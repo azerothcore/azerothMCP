@@ -2,24 +2,15 @@
 """
 DBC File Parser for AzerothCore MCP Server
 
-Wraps the standalone SpellDBCParser from ~/azerothcore/tools/dbc_parser/
-to provide spell data access for MCP tools.
+Wraps SpellDBCParser to provide spell data access for MCP tools.
 """
 
-import sys
 import os
 from typing import Dict, List, Optional, Any
 from functools import lru_cache
-from pathlib import Path
 
 from .config import DBC_PATH
-
-# Add the azerothcore tools directory to sys.path so we can import the standalone parser
-_AZEROTHCORE_TOOLS = str(Path.home() / "azerothcore" / "tools")
-if _AZEROTHCORE_TOOLS not in sys.path:
-    sys.path.insert(0, _AZEROTHCORE_TOOLS)
-
-from dbc_parser.spell_dbc_parser import SpellDBCParser, Spell
+from .spell_dbc_parser import SpellDBCParser, Spell
 
 # Default DBC path from config
 DEFAULT_DBC_PATH = str(DBC_PATH)
