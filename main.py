@@ -24,6 +24,8 @@ A Model Context Protocol server that provides Claude with access to:
 """
 
 import os
+import anyio
+import uvicorn
 from mcp.server.fastmcp import FastMCP
 
 from azerothmcp.config import (
@@ -35,12 +37,15 @@ from azerothmcp.config import (
     ENABLE_SPELL_DBC,
     ENABLE_PACKET_PARSER,
     WPP_PATH,
+    MCP_HOST,
     MCP_PORT,
     SOAP_ENABLED,
     ENABLE_SANDBOX,
     LOG_TOOL_CALLS,
     LOG_LEVEL,
+    API_KEY,
 )
+from azerothmcp.auth import ApiKeyMiddleware
 from azerothmcp.tools import register_all_tools
 
 # Check for optional features
@@ -62,7 +67,7 @@ except ImportError:
 # Initialize MCP server with SSE settings
 mcp = FastMCP(
     "AzerothCore MCP Server",
-    host="0.0.0.0",
+    host=MCP_HOST,
     port=MCP_PORT
 )
 
@@ -72,7 +77,7 @@ register_all_tools(mcp)
 
 def print_startup_info():
     """Print server startup information."""
-    print(f"Starting AzerothCore MCP Server on http://localhost:{MCP_PORT}/sse")
+    print(f"Starting AzerothCore MCP Server on http://{MCP_HOST}:{MCP_PORT}/sse")
     print()
 
     # Database status
@@ -128,6 +133,12 @@ def print_startup_info():
     else:
         print("Packet Parser: DISABLED (set ENABLE_PACKET_PARSER=true to enable)")
 
+    # API key status
+    if API_KEY:
+        print(f"API Key Auth: ENABLED (set Authorization: Bearer <key> header)")
+    else:
+        print("API Key Auth: DISABLED (set API_KEY=<secret> to enable)")
+
     # Logging status
     if LOG_TOOL_CALLS:
         print(f"Tool Logging: ENABLED (level={LOG_LEVEL})")
@@ -137,6 +148,23 @@ def print_startup_info():
     print()
 
 
+async def _run_with_auth() -> None:
+    """Run SSE server with API key middleware wrapping the Starlette app."""
+    starlette_app = mcp.sse_app()
+    protected_app = ApiKeyMiddleware(starlette_app, API_KEY)
+    config = uvicorn.Config(
+        protected_app,
+        host=MCP_HOST,
+        port=MCP_PORT,
+        log_level=LOG_LEVEL.lower(),
+    )
+    server = uvicorn.Server(config)
+    await server.serve()
+
+
 if __name__ == "__main__":
     print_startup_info()
-    mcp.run(transport="sse")
+    if API_KEY:
+        anyio.run(_run_with_auth)
+    else:
+        mcp.run(transport="sse")

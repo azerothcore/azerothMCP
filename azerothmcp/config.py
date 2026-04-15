@@ -74,6 +74,7 @@ WIKI_PATH = Path(os.path.expanduser(os.getenv("WIKI_PATH", "~/wiki/docs")))
 AZEROTHCORE_SRC_PATH = Path(os.path.expanduser(os.getenv("AZEROTHCORE_SRC_PATH", "~/azerothcore")))
 
 # MCP Server configuration
+MCP_HOST = os.getenv("MCP_HOST", "localhost").strip()
 MCP_PORT = int(os.getenv("MCP_PORT", 8080))
 
 # SOAP configuration
@@ -81,6 +82,9 @@ SOAP_ENABLED = os.getenv("SOAP_ENABLED", "false").lower() == "true"
 
 # Sandbox configuration (programmatic tool calling)
 ENABLE_SANDBOX = os.getenv("ENABLE_SANDBOX", "true").lower() == "true"
+
+# API Key authentication (set to require Bearer token on all SSE requests)
+API_KEY = os.getenv("API_KEY", "").strip()
 
 # Logging configuration
 LOG_TOOL_CALLS = os.getenv("LOG_TOOL_CALLS", "true").lower() == "true"
@@ -108,10 +112,12 @@ def get_config() -> dict:
         "ENABLE_WIKI": ENABLE_WIKI,
         "ENABLE_SOURCE_CODE": ENABLE_SOURCE_CODE,
         "ENABLE_SANDBOX": ENABLE_SANDBOX,
+        "API_KEY": "***" if API_KEY else "",
         "LOG_TOOL_CALLS": LOG_TOOL_CALLS,
         "LOG_LEVEL": LOG_LEVEL,
         "WIKI_PATH": str(WIKI_PATH),
         "AZEROTHCORE_SRC_PATH": str(AZEROTHCORE_SRC_PATH),
+        "MCP_HOST": MCP_HOST,
         "MCP_PORT": MCP_PORT,
         "SOAP_ENABLED": SOAP_ENABLED,
         "MAPS_PATH": str(MAPS_PATH),
