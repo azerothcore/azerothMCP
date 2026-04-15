@@ -37,6 +37,7 @@ from azerothmcp.config import (
     ENABLE_SPELL_DBC,
     ENABLE_PACKET_PARSER,
     WPP_PATH,
+    MCP_HOST,
     MCP_PORT,
     SOAP_ENABLED,
     ENABLE_SANDBOX,
@@ -66,7 +67,7 @@ except ImportError:
 # Initialize MCP server with SSE settings
 mcp = FastMCP(
     "AzerothCore MCP Server",
-    host="0.0.0.0",
+    host=MCP_HOST,
     port=MCP_PORT
 )
 
@@ -76,7 +77,7 @@ register_all_tools(mcp)
 
 def print_startup_info():
     """Print server startup information."""
-    print(f"Starting AzerothCore MCP Server on http://localhost:{MCP_PORT}/sse")
+    print(f"Starting AzerothCore MCP Server on http://{MCP_HOST}:{MCP_PORT}/sse")
     print()
 
     # Database status
@@ -153,7 +154,7 @@ async def _run_with_auth() -> None:
     protected_app = ApiKeyMiddleware(starlette_app, API_KEY)
     config = uvicorn.Config(
         protected_app,
-        host="0.0.0.0",
+        host=MCP_HOST,
         port=MCP_PORT,
         log_level=LOG_LEVEL.lower(),
     )

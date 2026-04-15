@@ -74,6 +74,7 @@ WIKI_PATH = Path(os.path.expanduser(os.getenv("WIKI_PATH", "~/wiki/docs")))
 AZEROTHCORE_SRC_PATH = Path(os.path.expanduser(os.getenv("AZEROTHCORE_SRC_PATH", "~/azerothcore")))
 
 # MCP Server configuration
+MCP_HOST = os.getenv("MCP_HOST", "localhost").strip()
 MCP_PORT = int(os.getenv("MCP_PORT", 8080))
 
 # SOAP configuration
@@ -116,6 +117,7 @@ def get_config() -> dict:
         "LOG_LEVEL": LOG_LEVEL,
         "WIKI_PATH": str(WIKI_PATH),
         "AZEROTHCORE_SRC_PATH": str(AZEROTHCORE_SRC_PATH),
+        "MCP_HOST": MCP_HOST,
         "MCP_PORT": MCP_PORT,
         "SOAP_ENABLED": SOAP_ENABLED,
         "MAPS_PATH": str(MAPS_PATH),
