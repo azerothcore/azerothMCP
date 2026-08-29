@@ -64,12 +64,8 @@ except ImportError:
     _soap_client = None
 
 
-# Initialize MCP server with SSE settings
-mcp = FastMCP(
-    "AzerothCore MCP Server",
-    host=MCP_HOST,
-    port=MCP_PORT
-)
+# Initialize MCP server
+mcp = MCPServer("AzerothCore MCP Server")
 
 # Register all tools
 register_all_tools(mcp)
@@ -150,7 +146,7 @@ def print_startup_info():
 
 async def _run_with_auth() -> None:
     """Run SSE server with API key middleware wrapping the Starlette app."""
-    starlette_app = mcp.sse_app()
+    starlette_app = mcp.sse_app(host=MCP_HOST)
     protected_app = ApiKeyMiddleware(starlette_app, API_KEY)
     config = uvicorn.Config(
         protected_app,
@@ -167,4 +163,4 @@ if __name__ == "__main__":
     if API_KEY:
         anyio.run(_run_with_auth)
     else:
-        mcp.run(transport="sse")
+        mcp.run(transport="sse", host=MCP_HOST, port=MCP_PORT)

@@ -1,4 +1,4 @@
-mcp[cli]>=1.0.0
+mcp[cli]>=2.0.0,<3
 mysql-connector-python>=8.0.0
 python-dotenv>=1.0.0
 # Optional: for waypoint visualization
