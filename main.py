@@ -26,7 +26,7 @@ A Model Context Protocol server that provides Claude with access to:
 import os
 import anyio
 import uvicorn
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from azerothmcp.config import (
     DB_CONFIG,
